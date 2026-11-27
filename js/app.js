@@ -29,6 +29,7 @@ const statusTag = id => { const s = stInfo(id); return `<span class="tag ${s.cls
 const stars = r => '★★★★★'.slice(0, Math.round(r)) + '☆☆☆☆☆'.slice(0, 5-Math.round(r));
 const pct = p => p.oldPrice > p.price ? Math.round((1 - p.price/p.oldPrice)*100) : 0;
 const thumb = (p, cls='pimg') => `<div class="${cls}" style="background:${cat(p.cat).color}">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${p.img ? '' : p.em}</div>`;
+const brandName = () => { const n = esc(DB.settings.storeName).trim(); const i = n.lastIndexOf(' '); return i>0 ? n.slice(0,i)+' <em>'+n.slice(i+1)+'</em>' : n; };
 const colorFor = s => { let h=0; for(const c of String(s)) h = (h*31 + c.charCodeAt(0)) % 360; return `hsl(${h} 55% 45%)`; };
 const initials = n => String(n).split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
 const walletOf = phone => { const p = String(phone).replace(/\D/g,'').replace(/^258/,'').slice(0,2); return PAYMENTS.find(m=>m.prefixes && m.prefixes.includes(p)); };
@@ -139,7 +140,7 @@ function storeShell(inner, activeCat=''){
   return `
   <div class="topbar no-print"><div class="container"><span>🇲🇿 Entregamos nas 11 províncias · Pague com M-Pesa, e-Mola, mKesh ou na entrega</span><span><a href="#/vender">Venda no KL Market</a> · <a href="#/comparar">Análise de marketplaces</a> · <a href="#/admin">Painel</a></span></div></div>
   <header class="site no-print"><div class="container">
-    <a href="#/" class="logo"><span class="mark">KL</span>${esc(DB.settings.storeName)}</a>
+    <a href="#/" class="logo" aria-label="KL Market — início"><img class="mark-img" src="img/logo-mark.svg" alt="" width="38" height="38"><span class="brand">${brandName()}</span></a>
     <div class="hdr-loc" data-act="pickProv">Entregar em<b>📍 ${prov(DB.province).name}</b></div>
     <form class="search" data-form="search">
       <input name="q" placeholder="Procurar produtos, marcas e lojas…" value="${esc(STATE.q||'')}" autocomplete="off">
@@ -161,7 +162,7 @@ function storeShell(inner, activeCat=''){
   <main class="container">${inner}</main>
   <footer class="site no-print"><div class="container">
     <div class="grid g4">
-      <div><div class="logo" style="color:#fff;margin-bottom:10px"><span class="mark">KL</span>${esc(DB.settings.storeName)}</div><p class="small">${esc(DB.settings.slogan)}. Compre e venda com segurança, pague com carteira móvel e receba em casa ou num ponto de recolha.</p></div>
+      <div><img src="img/logo-white.svg" alt="${esc(DB.settings.storeName)}" style="height:52px;margin-bottom:10px"><p class="small">${esc(DB.settings.slogan)}. Compre e venda com segurança, pague com carteira móvel e receba em casa ou num ponto de recolha.</p></div>
       <div><h4>Comprar</h4><a href="#/produtos?promo=1">Ofertas do dia</a><a href="#/pedidos">Rastrear pedido</a><a href="#/favoritos">Favoritos</a><a href="#/carrinho">Carrinho</a></div>
       <div><h4>Vender</h4><a href="#/vender">Criar a minha loja</a><a href="#/admin">Painel de gestão</a><a href="#/comparar">Análise de marketplaces</a></div>
       <div><h4>Apoio</h4><a href="https://wa.me/${DB.settings.whatsapp}" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:${esc(DB.settings.email)}">${esc(DB.settings.email)}</a><span class="small">Devolução em ${DB.settings.returnsDays} dias · IVA ${DB.settings.vat}% incluído</span></div>

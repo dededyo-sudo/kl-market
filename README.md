@@ -1,3 +1,5 @@
+<p align="center"><img src="img/logo.svg" alt="KL Market" height="80"></p>
+
 # KL Market — Marketplace para Moçambique
 
 Loja online multi-vendedor + painel de gestão completo, pensado para a realidade moçambicana.
@@ -30,3 +32,14 @@ HTML + CSS + JavaScript puro (sem build), Chart.js via CDN. Os dados são guarda
 2. Integração real M-Pesa Open API / e-Mola / mKesh (ou agregador licenciado pelo Banco de Moçambique)
 3. Upload de imagens dos produtos e painel próprio para cada vendedor
 4. Notificações por SMS/WhatsApp
+
+## Identidade visual
+| Ficheiro | Uso |
+|---|---|
+| `img/logo.svg` | Logótipo horizontal (fundos claros) |
+| `img/logo-white.svg` | Logótipo horizontal (fundos escuros/verdes) |
+| `img/logo-mark.svg` / `favicon.svg` | Símbolo (saco de compras com “KL”) |
+| `img/icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | Ícones de app/telemóvel |
+| `img/og-image.png` | Imagem de partilha (WhatsApp, Facebook) |
+
+Cores: verde esmeralda `#059669` / `#065f46`, dourado `#f5b301`, tinta `#0f172a`.

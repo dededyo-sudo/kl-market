@@ -24,7 +24,7 @@ const NAV = [
 function adminShell(page, title, inner, actions=''){
   return `<div class="admin">
   <aside class="sidebar" id="sidebar">
-    <a href="#/admin" class="logo" style="padding-left:8px"><span class="mark">KL</span>${esc(DB.settings.storeName)}</a>
+    <a href="#/admin" class="logo" style="padding-left:8px"><img class="mark-img" src="img/logo-mark.svg" alt="" width="38" height="38"><span class="brand">${brandName()}</span></a>
     ${NAV.map(n => n.length===1 ? `<div class="grp">${n[0]}</div>` : (()=>{ const c = n[3] ? n[3]() : ''; return `<a href="#/admin/${n[0]}" class="${page===n[0]?'on':''}"><span>${n[1]}</span>${n[2]}${c?`<span class="cnt">${c}</span>`:''}</a>`; })()).join('')}
     <div class="grp">Atalhos</div>
     <a href="#/" target="_blank">🛍️ Ver loja</a>
@@ -50,7 +50,7 @@ function renderAdmin(page, parts, q){
 }
 function adminLogin(){
   return `<div class="login-wrap"><form class="card login-card" data-form="aLogin">
-    <div class="logo" style="margin-bottom:6px"><span class="mark">KL</span>${esc(DB.settings.storeName)}</div>
+    <img src="img/logo.svg" alt="${esc(DB.settings.storeName)}" style="height:58px;margin-bottom:4px" class="login-logo">
     <h2 style="margin:10px 0 4px">Painel de gestão</h2><p class="muted small" style="margin-top:0">Entre para gerir pedidos, produtos, vendedores e pagamentos.</p>
     <div class="field"><label>Email</label><input class="input" name="email" value="admin@klmarket.co.mz" required></div>
     <div class="field"><label>Palavra-passe</label><input class="input" name="pass" type="password" value="admin123" required></div>
@@ -243,7 +243,7 @@ ACT.invoice = a => {
   const o = DB.orders.find(x=>x.id===a.dataset.id), S = DB.settings, vat = o.total - o.total/(1+S.vat/100);
   const w = window.open('', '_blank'); if(!w){ toast('Permita pop-ups para imprimir','err'); return; }
   w.document.write(`<html><head><title>Factura ${o.id}</title><style>body{font-family:system-ui;padding:30px;color:#0f172a}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}.r{text-align:right}h1{color:#059669;margin:0}</style></head><body>
-  <div style="display:flex;justify-content:space-between"><div><h1>${esc(S.storeName)}</h1><div>${esc(S.slogan)}<br>${esc(S.email)} · +${S.whatsapp}</div></div><div class="r"><h2 style="margin:0">FACTURA-RECIBO</h2>Nº ${o.id}<br>${fdate(o.date)}</div></div>
+  <div style="display:flex;justify-content:space-between"><div><img src="${location.origin+location.pathname.replace(/[^/]*$/,'')}img/logo.svg" alt="${esc(S.storeName)}" style="height:64px"><div>${esc(S.slogan)}<br>${esc(S.email)} · +${S.whatsapp}</div></div><div class="r"><h2 style="margin:0">FACTURA-RECIBO</h2>Nº ${o.id}<br>${fdate(o.date)}</div></div>
   <p><b>Cliente:</b> ${esc(o.cname)} · ${esc(o.phone)}<br><b>Endereço:</b> ${esc(o.address)}, ${esc(o.city)}, ${prov(o.province).name}</p>
   <table><tr><th>Descrição</th><th>Qtd</th><th class="r">Preço unit.</th><th class="r">Total</th></tr>
   ${o.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td class="r">${fmt(i.price)}</td><td class="r">${fmt(i.price*i.qty)}</td></tr>`).join('')}
