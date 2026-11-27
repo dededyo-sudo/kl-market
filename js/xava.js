@@ -18,7 +18,102 @@ function xavaCfg(){ if(!DB.xava){ DB.xava = JSON.parse(JSON.stringify(XAVA_DEFAU
 const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
 const has = (t, words) => words.some(w => new RegExp('(^|\\s)'+w+'(\\s|$)').test(t) || (w.length>5 && t.includes(w)));
 
-const STOP = new Set('o a os as um uma uns umas de do da dos das no na nos nas em para por com sem e ou que qual quais quero queria tem tens ha voces vcs voce preciso procuro procurar busco comprar compra ver mostrar mostra me mim eu algum alguma alguns barato barata baratos mais menos ate preco precos quanto custa custam mt meticais sobre favor por favor ola bom boa dia tarde noite'.split(' '));
+const STOP = new Set('o a os as um uma uns umas de do da dos das no na nos nas em para por com sem e ou que qual quais quero queria tem tens ha voces vcs voce preciso procuro procurar busco comprar compra ver mostrar mostra me mim eu algum alguma alguns barato barata baratos mais menos ate preco precos quanto custa custam mt meticais sobre favor por favor ola bom boa dia tarde noite como meu minha meus minhas posso pode podem quando onde qual sao tem fazer faco esta isso aqui seu sua'.split(' '));
+
+
+/* ---------- base de conhecimento: aprende com o klmarket.md ---------- */
+const KB = { loaded:false, error:'', src:'klmarket.md', at:0, sections:[], faqs:[], chunks:[], df:{}, N:0 };
+const SENSITIVE = /admin123|acesso demo|palavra-passe|password|localstorage|klmarket_v1/i;
+const stem = w => w.length > 4 ? w.replace(/(oes|aes|ais|eis|res|es|s)$/,'') : w;
+const KB_KEEP = new Set(['compra','comprar','preco','precos','custa','custam','quanto','barato']);
+const kbToks = s => norm(s).split(' ').filter(w => w.length>2 && (!STOP.has(w) || KB_KEEP.has(w))).map(stem);
+function mdInline(t){
+  return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function mdBlock(lines){
+  return lines.filter(l=>l.trim() && !SENSITIVE.test(l)).map(l => {
+    l = l.trim();
+    if(/^[-*] /.test(l)) return '• '+mdInline(l.slice(2));
+    if(/^\d+\. /.test(l)) return mdInline(l);
+    if(l.startsWith('>')) return '';
+    return mdInline(l);
+  }).filter(Boolean).join('<br>');
+}
+function kbParse(md){
+  const out = {sections:[], faqs:[], chunks:[]};
+  let sec = null, h3 = null, buf = [], header = null;
+  const flush = () => {
+    if(!sec) return;
+    if(sec.isFaq && h3){ const a = mdBlock(buf); if(a) out.faqs.push({q:h3, a, sec:sec.title}); }
+    else if(!sec.isFaq){
+      buf.forEach(l => {
+        const t = l.trim(); if(!t || SENSITIVE.test(t) || /^\|?\s*-{3}/.test(t) || t.startsWith('```') || t.startsWith('>')) return;
+        if(t.startsWith('|')){
+          const cells = t.split('|').slice(1,-1).map(c=>c.trim());
+          if(!header){ header = cells; return; }
+          const txt = cells.map((c,i)=> header[i] && header[i].replace(/\*|\s/g,'') ? `${header[i].replace(/\*\*/g,'')}: ${c}` : c).filter(x=>x.replace(/[:\s]/g,'')).join(' · ');
+          out.chunks.push({sec:sec.title, sub:h3, text:txt});
+        } else { header = null; out.chunks.push({sec:sec.title, sub:h3, text:t.replace(/^[-*] |^\d+\. /,'')}); }
+      });
+    }
+    buf = [];
+  };
+  md.split(/\r?\n/).forEach(line => {
+    let m;
+    if((m = line.match(/^## (.+)/))){ flush(); h3 = null; header = null; sec = {title:m[1].trim(), isFaq:/perguntas frequentes/i.test(m[1])}; out.sections.push(sec.title); return; }
+    if((m = line.match(/^### (.+)/))){ flush(); header = null; h3 = m[1].trim(); return; }
+    if(line.startsWith('```')){ buf.push('```'); return; }
+    buf.push(line);
+  });
+  flush();
+  // ignora blocos de código
+  out.chunks = out.chunks.filter(c => c.text.length > 12 && !/^[├└│]/.test(c.text));
+  return out;
+}
+function kbIndex(){
+  KB.df = {}; const docs = KB.faqs.map(f=>kbToks(f.q+' '+f.a.replace(/<[^>]+>/g,' '))).concat(KB.chunks.map(c=>kbToks(c.text)));
+  KB.N = docs.length || 1;
+  docs.forEach(d => new Set(d).forEach(w => KB.df[w] = (KB.df[w]||0)+1));
+}
+async function kbLoad(force=false){
+  if(KB.loaded && !force) return;
+  try{
+    const r = await fetch(KB.src + (force ? '?t='+Date.now() : ''), {cache: force ? 'no-store' : 'default'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const parsed = kbParse(await r.text());
+    Object.assign(KB, parsed, {loaded:true, error:'', at:Date.now()});
+    kbIndex();
+  }catch(e){ KB.error = 'Não foi possível ler o '+KB.src+' ('+e.message+')'; KB.loaded = false; }
+}
+function kbPublic(){
+  const cfg = xavaCfg();
+  if(!cfg.kbPublic && !KB.sections.length) return [];
+  if(!cfg.kbPublic) cfg.kbPublic = KB.sections.filter(t => /objectivo|an[aá]lise|funcionalidades|perguntas frequentes/i.test(t));
+  return cfg.kbPublic;
+}
+function kbSearch(text){
+  if(!KB.loaded) return null;
+  const q = [...new Set(kbToks(text))]; if(!q.length) return null;
+  const idf = w => Math.log(1 + KB.N/((KB.df[w]||0)+0.5));
+  const qW = q.reduce((a,w)=>a+idf(w),0);
+  const pub = kbPublic();
+  let best = null;
+  const consider = (kind, item, title, body) => {
+    const tT = new Set(kbToks(title)), tB = new Set(kbToks(body));
+    let sc = 0, hit = 0;
+    q.forEach(w => { const i = idf(w); if(tT.has(w)){ sc += 2.2*i; hit++; } else if(tB.has(w)){ sc += i; hit++; } });
+    const cover = sc / (qW*2.2);
+    if(hit && (!best || cover > best.cover)) best = {kind, item, cover, hit};
+  };
+  if(pub.some(t=>/perguntas frequentes/i.test(t))) KB.faqs.forEach(f => consider('faq', f, f.q, f.a.replace(/<[^>]+>/g,' ')));
+  KB.chunks.filter(c => pub.includes(c.sec)).forEach(c => consider('chunk', c, (c.sub||'')+' '+c.sec, c.text));
+  return best;
+}
+function kbAnswerHtml(b){
+  if(b.kind==='faq') return `${b.item.a}<div class="xsrc">📘 ${esc(b.item.q)}</div>`;
+  return `${mdInline(b.item.text)}<div class="xsrc">📘 ${esc(b.item.sec)}${b.item.sub?' › '+esc(b.item.sub):''}</div>`;
+}
 
 /* ---------- interpretação ---------- */
 function findProvince(t){
@@ -60,6 +155,12 @@ function xavaAnswer(raw){
     const nxt = {pendente:'Estamos a aguardar a confirmação do pagamento.', pago:'O pagamento foi confirmado e o vendedor vai preparar a encomenda.', preparacao:'O vendedor está a embalar a sua encomenda.', enviado:`Está a caminho! Prazo estimado para ${prov(o.province).name}: ${zone(o.province).eta}.`, entregue:'Foi entregue. Esperamos que goste! ⭐', cancelado:'Este pedido foi cancelado.', devolvido:'Este pedido foi devolvido e o reembolso é processado em até 5 dias úteis.'}[o.status];
     return reply('rastreio', `📦 Pedido <b>${o.id}</b> — ${statusTag(o.status)}<br>${nxt}<br><span class="small muted">${o.items.length} artigo(s) · ${fmt(o.total)} · ${payM(o.payment).name}${o.paid?'':' (por pagar)'}</span>`, {link:['Ver detalhes do pedido','#/pedido/'+o.id]});
   }
+  // 1b) base de conhecimento (klmarket.md)
+  const kbHit = kbSearch(raw);
+  const mkt = /mercado livre|shopee|amazon|shein|aliexpress|jumia|temu|olx|marketplace/.test(t);
+  if(mkt && kbHit && kbHit.cover >= 0.2){ const hits = kbHit.kind==='chunk' ? kbHit : (kbSearch('analise '+raw)||kbHit); return reply('kb', kbAnswerHtml(hits)); }
+  if(kbHit && kbHit.kind==='faq' && kbHit.cover >= 0.55 && kbHit.hit >= 2 && !(findProvince(t) && /entrega|demora|prazo|custa/.test(t))) return reply('kb', kbAnswerHtml(kbHit), {chips:['Falar com uma pessoa','Ofertas de hoje']});
+
   if(has(t,['rastrear','rastreio','encomenda','pedido','pedidos','onde esta','chegou','estado'])) {
     const mine = DB.myOrders.map(id=>DB.orders.find(o=>o.id===id)).filter(Boolean);
     if(mine.length) return reply('rastreio', `O seu último pedido é o <b>${mine[0].id}</b>: ${statusTag(mine[0].status)}. Para outro pedido, escreva o número (ex.: KL240123).`, {link:['Ver os meus pedidos','#/pedidos']});
@@ -129,6 +230,9 @@ function xavaAnswer(raw){
   const r = searchProducts(raw);
   if(r.items.length) return reply('produto', `Encontrei ${r.total} produto(s)${r.max?' até '+fmt0(r.max):''}. Os melhores resultados:`, {products:r.items, link: r.total>4 ? ['Ver todos os resultados', '#/produtos?q='+encodeURIComponent(r.toks.join(' '))] : null});
 
+  // 12b) base de conhecimento — correspondência parcial
+  if(kbHit && kbHit.cover >= 0.3) return reply('kb', kbAnswerHtml(kbHit), {chips:['Falar com uma pessoa']});
+
   // 13) não percebi
   return reply('desconhecido', `Desculpe, ainda não sei responder a isso. 🙏 Posso ajudar com produtos, entregas, pagamentos ou pedidos — ou passo-o a uma pessoa.`, {chips:['Ofertas de hoje','Custo de entrega','Como pagar','Falar com uma pessoa'], unanswered:true});
 }
@@ -197,7 +301,7 @@ ACT.xavaReset = () => { XS.msgs = []; XS.greeted = false; xavaGreet(); xavaRende
 ACT.askXava = a => { if(!XS.open) ACT.xavaToggle(); xavaAsk(a.dataset.q); };
 
 window.addEventListener('hashchange', () => { xavaVisibility(); if(XS.open && innerWidth<600){ XS.open=false; $('#xavaPanel')?.classList.remove('open'); } });
-document.addEventListener('DOMContentLoaded', () => { xavaMount(); setTimeout(()=>{ const t=$('#xavaTeaser'); if(t) t.classList.add('show'); }, 2500); });
+document.addEventListener('DOMContentLoaded', () => { kbLoad(); xavaMount(); setTimeout(()=>{ const t=$('#xavaTeaser'); if(t) t.classList.add('show'); }, 2500); });
 
 /* ---------- página do painel: Chatbot Xava ---------- */
 function aXava(q){
@@ -205,11 +309,11 @@ function aXava(q){
   const byIntent = {}; logs.forEach(l => { const k = l.intent.startsWith('faq:') ? 'FAQ' : l.intent; byIntent[k] = (byIntent[k]||0)+1; });
   const ok = logs.filter(l=>l.ok).length, last7 = logs.filter(l=>l.t > Date.now()-7*864e5).length;
   const unans = logs.filter(l=>!l.ok);
-  const labels = {produto:'Pesquisa de produtos', entrega:'Entregas', pagamento:'Pagamentos', rastreio:'Rastreio de pedidos', promocoes:'Cupões e ofertas', devolucao:'Devoluções', vender:'Vender no KL', carrinho:'Carrinho', humano:'Pedido de pessoa', saudacao:'Saudações', desconhecido:'Sem resposta', FAQ:'Perguntas frequentes', categorias:'Categorias', sobre:'Sobre a Xava', agradecimento:'Agradecimentos', despedida:'Despedidas'};
+  const labels = {produto:'Pesquisa de produtos', entrega:'Entregas', pagamento:'Pagamentos', rastreio:'Rastreio de pedidos', promocoes:'Cupões e ofertas', devolucao:'Devoluções', vender:'Vender no KL', carrinho:'Carrinho', humano:'Pedido de pessoa', saudacao:'Saudações', desconhecido:'Sem resposta', FAQ:'Perguntas frequentes', categorias:'Categorias', kb:'Base de conhecimento (klmarket.md)', sobre:'Sobre a Xava', agradecimento:'Agradecimentos', despedida:'Despedidas'};
   const top = Object.entries(byIntent).sort((a,b)=>b[1]-a[1]);
   const maxI = top[0] ? top[0][1] : 1;
   return adminShell('xava', `<span class="row" style="gap:8px"><img src="img/xava-avatar.svg" alt="" style="width:30px;height:30px">Chatbot ${esc(cfg.name)}</span>`, `
-  <div class="tabs">${[['resumo','Resumo'],['faq','Respostas personalizadas'],['conversas','Perguntas recebidas'],['config','Configuração']].map(([id,l])=>`<button class="${tab===id?'on':''}" onclick="location.hash='/admin/xava?tab=${id}'">${l}</button>`).join('')}</div>
+  <div class="tabs">${[['resumo','Resumo'],['kb','Base de conhecimento'],['faq','Respostas personalizadas'],['conversas','Perguntas recebidas'],['config','Configuração']].map(([id,l])=>`<button class="${tab===id?'on':''}" onclick="location.hash='/admin/xava?tab=${id}'">${l}</button>`).join('')}</div>
   ${tab==='resumo' ? `
   <div class="kpis">
     ${kpi('Perguntas recebidas', num(logs.length), `<span class="small muted">${last7} nos últimos 7 dias</span>`, '💬', '#d1fae5')}
@@ -223,6 +327,7 @@ function aXava(q){
       ${[['🔎','Procurar produtos por nome, categoria ou preço (“telemóvel até 15000”) e adicionar ao carrinho'],['🚚','Dizer o custo e o prazo de entrega para cada província ou cidade'],['💳','Explicar o pagamento com M-Pesa, e-Mola, mKesh, cartão ou na entrega'],['📦','Rastrear pedidos pelo número (KL…)'],['🎟️','Mostrar cupões activos e ofertas relâmpago'],['🛡️','Explicar devoluções e garantia'],['🏪','Encaminhar novos vendedores para o registo'],['💬','Passar a conversa para uma pessoa no WhatsApp']].map(([i,tx])=>`<div class="list-item small"><span style="font-size:20px">${i}</span><span>${tx}</span></div>`).join('')}
       <a href="#/" class="btn sm pri" style="margin-top:10px" target="_blank">Testar na loja</a></div>
   </div>` : ''}
+  ${tab==='kb' ? aXavaKB() : ''}
   ${tab==='faq' ? `
   <div class="card"><div class="row between" style="padding:16px 18px 0"><div><h3 style="margin:0">Respostas personalizadas</h3><p class="small muted">Quando a pergunta do cliente contém uma das palavras-chave, a ${esc(cfg.name)} responde com o texto definido. Estas respostas têm prioridade.</p></div><button class="btn sm pri" data-act="aXavaFaq" data-id="">+ Nova resposta</button></div>
   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tema</th><th>Palavras-chave</th><th>Resposta</th><th></th></tr></thead><tbody>
@@ -261,3 +366,30 @@ ACT.aXavaSaveFaq = (f, d) => {
 ACT.aXavaDelFaq = a => confirmBox('Eliminar esta resposta personalizada?', () => { const cfg = xavaCfg(); cfg.faq = cfg.faq.filter(x=>x.id!==a.dataset.id); save(); render(); toast('Resposta eliminada'); }, 'Eliminar');
 ACT.aXavaCfg = (f, d) => { Object.assign(xavaCfg(), {name:d.name.trim()||'Xava', greeting:d.greeting.trim(), enabled:!!d.enabled}); save(); $('#xava')?.remove(); xavaMount(); XS.msgs=[]; XS.greeted=false; render(); toast('Configuração da Xava guardada'); };
 ACT.aXavaClear = () => confirmBox('Limpar todo o histórico de perguntas recebidas pela Xava?', () => { xavaCfg().logs = []; save(); render(); toast('Histórico limpo'); }, 'Limpar');
+
+function aXavaKB(){
+  if(!KB.loaded && !KB.error){ kbLoad().then(()=>{ if(location.hash.includes('tab=kb')) render(); }); return '<div class="card p">A ler o klmarket.md…</div>'; }
+  const pub = kbPublic();
+  return `
+  <div class="kpis">
+    ${kpi('Fonte', esc(KB.src), KB.loaded?`<span class="small muted">lido às ${new Date(KB.at).toLocaleTimeString('pt-PT')}</span>`:`<span class="small" style="color:var(--red)">${esc(KB.error)}</span>`, '📘', '#dbeafe')}
+    ${kpi('Perguntas aprendidas', num(KB.faqs.length), '<span class="small muted">secção “Perguntas frequentes”</span>', '🧠', '#d1fae5')}
+    ${kpi('Excertos públicos', num(KB.chunks.filter(c=>pub.includes(c.sec)).length), `<span class="small muted">de ${KB.chunks.length} no documento</span>`, '🧩', '#fef3c7')}
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card p"><h3>Testar a Xava</h3>
+      <form data-form="aXavaTest" class="row"><input class="input" name="q" placeholder="Ex.: posso pagar em prestações?" required><button class="btn pri">Perguntar</button></form>
+      <div id="xavaTestOut" style="margin-top:12px"></div>
+      <h3 style="margin-top:18px">Secções do documento</h3><p class="small muted">Só as secções marcadas como públicas são usadas nas respostas aos clientes. Conteúdo interno (arquitectura, credenciais, limitações) deve ficar privado.</p>
+      ${KB.sections.map(t=>`<label class="row small" style="padding:5px 0"><input type="checkbox" data-act="aKbSec" data-t="${esc(t)}" ${pub.includes(t)?'checked':''}> ${esc(t)} ${pub.includes(t)?'<span class="tag">Pública</span>':'<span class="tag gray">Interna</span>'}</label>`).join('')}
+      <div class="row" style="margin-top:12px"><button class="btn" data-act="aKbReload">↻ Recarregar klmarket.md</button><a class="btn" href="klmarket.md" target="_blank">Abrir ficheiro</a></div>
+    </div>
+    <div class="card p"><h3>Perguntas que a Xava aprendeu (${KB.faqs.length})</h3>
+      <div style="max-height:560px;overflow:auto">${KB.faqs.map(f=>`<details class="list-item" style="display:block"><summary style="cursor:pointer;font-weight:600">${esc(f.q)}</summary><div class="small" style="margin-top:6px">${f.a}</div></details>`).join('') || '<p class="muted">Nenhuma. Acrescente perguntas “### …?” na secção “Perguntas frequentes” do klmarket.md.</p>'}</div>
+      <p class="small muted">Para ensinar algo novo: edite a secção 10 do <code>klmarket.md</code>, faça push para o GitHub e carregue em “Recarregar”.</p>
+    </div>
+  </div>`;
+}
+ACT.aKbSec = a => { const cfg = xavaCfg(), pub = kbPublic(), t = a.dataset.t; cfg.kbPublic = a.checked ? [...new Set(pub.concat(t))] : pub.filter(x=>x!==t); save(); render(); };
+ACT.aKbReload = async () => { await kbLoad(true); render(); toast(KB.loaded ? `klmarket.md recarregado: ${KB.faqs.length} perguntas` : KB.error, KB.loaded?'ok':'err'); };
+ACT.aXavaTest = (f, d) => { const r = xavaAnswer(d.q); $('#xavaTestOut').innerHTML = `<div class="small muted">Assunto detectado: <b>${esc(r.intent)}</b></div><div class="xb" style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:6px;max-width:none">${r.html}</div>`; };

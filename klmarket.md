@@ -96,6 +96,7 @@ O nome vem de *ku xava*, "comprar" em xichangana. Botão flutuante em todas as p
 - Respostas personalizadas por palavras-chave, editáveis no painel e com prioridade.
 - Registo das perguntas (até 500) para identificar o que falta responder.
 - Funciona por regras com os dados da loja: sem custos de API.
+- **Aprende com este ficheiro:** ao abrir, a Xava lê o `klmarket.md` e usa a secção 10 (perguntas frequentes) e as secções públicas como base de conhecimento. No painel, em *Chatbot Xava → Base de conhecimento*, escolhe que secções são públicas e testa perguntas.
 
 ## 4. Identidade visual
 
@@ -209,3 +210,84 @@ Para testar localmente: abrir a pasta com um servidor estático (ex.: `npx serve
 | 27/11/2026 | Novo logótipo, favicon, ícones de app e imagem de partilha |
 | 27/11/2026 | Chatbot Xava e página de gestão do chatbot |
 | 27/11/2026 | Documentação `klmarket.md` |
+| 27/11/2026 | Xava passa a aprender com este ficheiro (secção 10) |
+
+## 10. Perguntas frequentes (base de conhecimento da Xava)
+
+> A Xava lê esta secção automaticamente. Cada título `###` é uma pergunta e o texto por baixo é a resposta. Para ensinar algo novo à Xava, acrescente aqui uma pergunta e a resposta, faça `push` e a Xava aprende após a publicação na Vercel.
+
+### O que é o KL Market?
+O KL Market é um marketplace moçambicano onde lojas verificadas vendem produtos para todo o país. Paga com **M-Pesa, e-Mola, mKesh**, cartão ou na entrega, e recebe em casa ou num ponto de recolha, nas 11 províncias.
+
+### É seguro comprar no KL Market?
+Sim. As lojas oficiais são verificadas, as avaliações são moderadas e cada compra tem **devolução em 7 dias**. Nunca pedimos o PIN da sua carteira móvel por mensagem ou telefone: o PIN só é introduzido no seu próprio telemóvel.
+
+### Preciso de criar conta para comprar?
+Não. Basta indicar o nome, o telemóvel e o endereço no checkout. Use sempre o mesmo número de telemóvel para conseguir rastrear os seus pedidos.
+
+### Como faço uma compra?
+1. Procure o produto e clique em **Comprar agora** ou **Adicionar ao carrinho**.
+2. No checkout, indique os seus dados e a província.
+3. Escolha entrega ao domicílio ou ponto de recolha.
+4. Escolha a forma de pagamento e confirme.
+Recebe o número do pedido (começa por KL) para acompanhar a entrega.
+
+### Como pago com M-Pesa, e-Mola ou mKesh?
+Escolha a carteira no checkout e indique o número (M-Pesa 84/85, e-Mola 86/87, mKesh 82/83). Recebe no telemóvel um pedido de pagamento com o valor e a referência KL Market. Confirme com o seu PIN e o pedido fica pago na hora.
+
+### Posso pagar em prestações?
+De momento não. Pode pagar de uma só vez por carteira móvel, cartão ou na entrega.
+
+### Posso pagar quando receber?
+Sim, com **pagamento na entrega**: paga ao estafeta em numerário ou cartão no POS. O estafeta liga antes de chegar.
+
+### Entregam em todo o país?
+Sim, nas 11 províncias. O custo depende da província (de 150 MT em Maputo Cidade a 950 MT em Cabo Delgado e Niassa) e a entrega é **grátis em compras a partir de 5 000 MT**.
+
+### Quanto tempo demora a entrega?
+Em Maputo Cidade, 24 horas. Na Província de Maputo, 1 a 2 dias. Nas restantes províncias, entre 2 e 7 dias úteis, conforme a distância.
+
+### O que é o ponto de recolha?
+É um local parceiro na sua cidade onde pode levantar a encomenda. Custa metade da tarifa de entrega ao domicílio e recebe um SMS quando o pedido estiver pronto para levantar.
+
+### Como rastreio o meu pedido?
+Escreva o número do pedido (ex.: KL240123) aqui na conversa ou vá a **Os meus pedidos → Rastrear um pedido** e indique o número e o telemóvel usado na compra.
+
+### Posso cancelar um pedido?
+Sim, enquanto o pedido ainda não foi enviado. Fale com o apoio pelo WhatsApp com o número do pedido. Se já tiver pago, o reembolso é feito na mesma carteira ou conta.
+
+### Como devolvo ou troco um produto?
+Tem **7 dias** após a entrega. O artigo deve estar em bom estado e na embalagem original. Contacte o apoio com o número do pedido e combinamos a recolha.
+
+### E se o produto chegar com defeito?
+Trocamos sem custos para si ou devolvemos o dinheiro. Envie fotos do defeito ao apoio pelo WhatsApp nas primeiras 48 horas após a entrega.
+
+### Quando recebo o reembolso?
+Até 5 dias úteis depois de recebermos o artigo devolvido, na mesma carteira móvel ou conta usada no pagamento.
+
+### Os produtos são originais?
+Sim. As lojas com o selo **✔ Oficial** foram verificadas pela equipa KL Market. Produtos recondicionados estão sempre identificados no nome.
+
+### Os produtos têm garantia?
+Os electrónicos têm a garantia do vendedor indicada na descrição do produto, além do direito de devolução em 7 dias.
+
+### Passam factura com NUIT?
+Sim, todas as compras têm factura-recibo com IVA de 16%. Para incluir o seu NUIT, escreva-o nas notas do pedido no checkout.
+
+### Como uso um cupão de desconto?
+No carrinho ou no checkout, escreva o código no campo **Código de cupão** e clique em Aplicar. Cada cupão tem uma compra mínima.
+
+### Como posso vender no KL Market?
+Registe a sua loja na página **Vender no KL Market**. Não há mensalidade: paga apenas uma comissão por venda, entre 7% e 12% conforme a categoria. A equipa verifica os dados e activa a loja em até 48 horas.
+
+### Quando é que o vendedor recebe o dinheiro?
+As vendas entregues são liquidadas semanalmente para M-Pesa, e-Mola ou conta bancária (BIM, BCI), já descontada a comissão do KL Market.
+
+### Que documentos preciso para vender?
+Bilhete de identidade, NUIT e um número de telemóvel com carteira móvel ou uma conta bancária para receber.
+
+### Qual é o horário do apoio?
+A loja online funciona 24 horas por dia. O apoio humano por WhatsApp responde de segunda a sábado, das 8h às 20h.
+
+### Como protegem os meus dados?
+Usamos os seus dados apenas para processar e entregar o pedido. Não guardamos dados de cartão nem PINs, e não partilhamos os seus contactos com terceiros para publicidade.

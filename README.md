@@ -21,7 +21,8 @@ Loja online multi-vendedor + painel de gestão completo, pensado para a realidad
 - Procura produtos (inclusive por preço: “telemóvel até 15000”) e adiciona ao carrinho dentro da conversa
 - Custo e prazo de entrega por província/cidade, formas de pagamento, cupões e ofertas, devoluções, registo de vendedores
 - Rastreio de pedidos pelo número (KL…) e passagem para uma pessoa no WhatsApp
-- No painel (`Chatbot Xava`): estatísticas, perguntas sem resposta, respostas personalizadas por palavras-chave e configuração
+- Aprende com o `klmarket.md`: lê a secção “Perguntas frequentes” e as secções públicas do documento
+- No painel (`Chatbot Xava`): base de conhecimento, teste de perguntas, estatísticas, perguntas sem resposta, respostas personalizadas por palavras-chave e configuração
 
 **Painel de gestão** (`#/admin` — demo: `admin@klmarket.co.mz` / `admin123`)
 - Visão geral com KPIs (GMV, pedidos, ticket médio, comissões, cancelamentos) e gráficos
