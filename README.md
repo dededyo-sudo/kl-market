@@ -16,6 +16,13 @@ Loja online multi-vendedor + painel de gestão completo, pensado para a realidad
 - Registo de novos vendedores
 - Página de análise dos marketplaces (Mercado Livre, Shopee, Amazon, Shein, AliExpress, Jumia, Temu…)
 
+**Xava — assistente virtual (chatbot)**
+- Botão flutuante em todas as páginas da loja; abre uma conversa com a Xava (o nome vem de *ku xava*, “comprar” em xichangana)
+- Procura produtos (inclusive por preço: “telemóvel até 15000”) e adiciona ao carrinho dentro da conversa
+- Custo e prazo de entrega por província/cidade, formas de pagamento, cupões e ofertas, devoluções, registo de vendedores
+- Rastreio de pedidos pelo número (KL…) e passagem para uma pessoa no WhatsApp
+- No painel (`Chatbot Xava`): estatísticas, perguntas sem resposta, respostas personalizadas por palavras-chave e configuração
+
 **Painel de gestão** (`#/admin` — demo: `admin@klmarket.co.mz` / `admin123`)
 - Visão geral com KPIs (GMV, pedidos, ticket médio, comissões, cancelamentos) e gráficos
 - Pedidos: filtros, alteração de estado, registo de pagamento, factura-recibo com IVA
@@ -40,6 +47,7 @@ HTML + CSS + JavaScript puro (sem build), Chart.js via CDN. Os dados são guarda
 | `img/logo-white.svg` | Logótipo horizontal (fundos escuros/verdes) |
 | `img/logo-mark.svg` / `favicon.svg` | Símbolo (saco de compras com “KL”) |
 | `img/icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | Ícones de app/telemóvel |
+| `img/xava-avatar.svg` | Avatar da Xava (chatbot) |
 | `img/og-image.png` | Imagem de partilha (WhatsApp, Facebook) |
 
 Cores: verde esmeralda `#059669` / `#065f46`, dourado `#f5b301`, tinta `#0f172a`.

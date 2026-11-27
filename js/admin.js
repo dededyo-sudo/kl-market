@@ -16,6 +16,7 @@ const NAV = [
   ['pagamentos','💳','Pagamentos'],
   ['logistica','🚚','Logística'],
   ['marketing','📣','Marketing'],
+  ['xava','🤖','Chatbot Xava', () => (DB.xava?.logs||[]).filter(l=>!l.ok).length || ''],
   ['avaliacoes','⭐','Avaliações', () => DB.reviews.filter(r=>r.status==='pendente').length || ''],
   ['relatorios','📈','Relatórios'],
   ['definicoes','⚙️','Definições']
@@ -45,7 +46,7 @@ function adminShell(page, title, inner, actions=''){
 function renderAdmin(page, parts, q){
   if(!DB.session.admin) return adminLogin();
   const V = {dashboard:aDashboard, pedidos:aOrders, produtos:aProducts, categorias:aCategories, vendedores:aSellers, clientes:aCustomers,
-    pagamentos:aPayments, logistica:aLogistics, marketing:aMarketing, avaliacoes:aReviews, relatorios:aReports, definicoes:aSettings};
+    pagamentos:aPayments, logistica:aLogistics, marketing:aMarketing, avaliacoes:aReviews, relatorios:aReports, definicoes:aSettings, xava:aXava};
   return (V[page] || aDashboard)(q);
 }
 function adminLogin(){

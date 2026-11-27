@@ -165,7 +165,7 @@ function storeShell(inner, activeCat=''){
       <div><img src="img/logo-white.svg" alt="${esc(DB.settings.storeName)}" style="height:52px;margin-bottom:10px"><p class="small">${esc(DB.settings.slogan)}. Compre e venda com segurança, pague com carteira móvel e receba em casa ou num ponto de recolha.</p></div>
       <div><h4>Comprar</h4><a href="#/produtos?promo=1">Ofertas do dia</a><a href="#/pedidos">Rastrear pedido</a><a href="#/favoritos">Favoritos</a><a href="#/carrinho">Carrinho</a></div>
       <div><h4>Vender</h4><a href="#/vender">Criar a minha loja</a><a href="#/admin">Painel de gestão</a><a href="#/comparar">Análise de marketplaces</a></div>
-      <div><h4>Apoio</h4><a href="https://wa.me/${DB.settings.whatsapp}" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:${esc(DB.settings.email)}">${esc(DB.settings.email)}</a><span class="small">Devolução em ${DB.settings.returnsDays} dias · IVA ${DB.settings.vat}% incluído</span></div>
+      <div><h4>Apoio</h4><a href="#" data-act="xavaToggle">🤖 Falar com a Xava (24h)</a><a href="https://wa.me/${DB.settings.whatsapp}" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:${esc(DB.settings.email)}">${esc(DB.settings.email)}</a><span class="small">Devolução em ${DB.settings.returnsDays} dias · IVA ${DB.settings.vat}% incluído</span></div>
     </div>
     <p class="small" style="border-top:1px solid #1e293b;margin-top:22px;padding-top:14px;color:#64748b">© ${new Date().getFullYear()} ${esc(DB.settings.storeName)} · Versão de demonstração — os dados ficam guardados apenas neste navegador.</p>
   </div></footer>
@@ -307,6 +307,7 @@ function viewProduct(id){
         <button class="btn pri block lg" data-act="buyNow" data-id="${p.id}" ${p.stock?'':'disabled'}>Comprar agora</button>
         <button class="btn block" style="margin-top:8px" data-act="add" data-id="${p.id}" ${p.stock?'':'disabled'}>🛒 Adicionar ao carrinho</button>
         <a class="btn block" style="margin-top:8px;background:#25d366;color:#fff;border-color:#25d366" href="${wa}" target="_blank" rel="noopener">💬 Encomendar por WhatsApp</a>
+        <button class="btn block" style="margin-top:8px" data-act="askXava" data-q="entrega ${esc(prov(DB.province).name)}"><img src="img/xava-avatar.svg" alt="" style="width:22px;height:22px">Dúvidas? Pergunte à Xava</button>
         <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
           <div class="row"><div class="avatar" style="background:${colorFor(s.name)}">${initials(s.name||'?')}</div><div><b>${esc(s.name)}</b> ${s.verified?'<span class="tag blue">✔</span>':''}<div class="small muted">${prov(s.province).name} · ★ ${s.rating}</div></div></div>
           <a href="#/produtos?seller=${s.id}" class="btn sm block" style="margin-top:10px">Ver loja</a>
