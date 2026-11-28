@@ -12,6 +12,8 @@ const NAV = [
   ['Pessoas'],
   ['vendedores','🏪','Vendedores', () => DB.sellers.filter(s=>s.status==='pendente').length || ''],
   ['clientes','👥','Clientes'],
+  ['afiliados','🤝','Afiliados', () => (DB.affiliates||[]).filter(a=>a.status==='pendente').length + (DB.affPayouts||[]).filter(p=>p.status==='pedido').length || ''],
+  ['utilizadores','🔐','Contas'],
   ['Finanças & operações'],
   ['pagamentos','💳','Pagamentos'],
   ['logistica','🚚','Logística'],
@@ -46,7 +48,7 @@ function adminShell(page, title, inner, actions=''){
 function renderAdmin(page, parts, q){
   if(!DB.session.admin) return adminLogin();
   const V = {dashboard:aDashboard, pedidos:aOrders, produtos:aProducts, categorias:aCategories, vendedores:aSellers, clientes:aCustomers,
-    pagamentos:aPayments, logistica:aLogistics, marketing:aMarketing, avaliacoes:aReviews, relatorios:aReports, definicoes:aSettings, xava:aXava};
+    pagamentos:aPayments, logistica:aLogistics, marketing:aMarketing, avaliacoes:aReviews, relatorios:aReports, definicoes:aSettings, xava:aXava, afiliados:aAffiliates, utilizadores:aUsers};
   return (V[page] || aDashboard)(q);
 }
 function adminLogin(){
@@ -218,7 +220,7 @@ ACT.aOrder = a => {
       <div class="sum-row total"><span>Total</span><span>${fmt(o.total)}</span></div>
       <div class="small muted">Comissão KL: ${fmt(commissionOf(o))}</div>
     </div>
-    <div class="small" style="margin-top:12px"><b>Pagamento:</b> ${payM(o.payment).name} — ${o.paid?'<span class="tag">Pago</span>':'<span class="tag amber">Por pagar</span>'}</div>
+    <div class="small" style="margin-top:12px"><b>Pagamento:</b> ${payM(o.payment).name} — ${o.paid?'<span class="tag">Pago</span>':'<span class="tag amber">Por pagar</span>'}${o.userId?` · <b>Conta:</b> ${esc((DB.users.find(x=>x.id===o.userId)||{}).name||o.userId)}`:''}${o.aff?` · <b>Afiliado:</b> <code>${esc(o.aff)}</code> (${fmt(o.affCom||0)}, ${affStatus(o)})`:''}</div>
     <h3 style="margin-top:16px">Histórico</h3><div class="timeline">${o.history.map(h=>`<div class="step done"><b>${stInfo(h.s).label}</b> <span class="small muted">${fdt(h.t)}</span></div>`).join('')}</div>
     <div class="field" style="margin-top:10px"><label>Alterar estado manualmente</label><select class="input" id="stSel">${ORDER_STATUS.map(s=>`<option value="${s.id}" ${s.id===o.status?'selected':''}>${s.label}</option>`).join('')}</select></div>`,
     `<button class="btn" data-act="invoice" data-id="${o.id}">🖨 Factura</button>
@@ -353,7 +355,7 @@ function aSellers(q){
   return adminShell('vendedores','Vendedores', `
   <div class="tabs">${[['','Todos'],['activo','Activos'],['pendente','Por aprovar'],['suspenso','Suspensos']].map(([id,l])=>`<button class="${st===id?'on':''}" onclick="location.hash='/admin/vendedores${id?'?st='+id:''}'">${l} <span class="small muted">${DB.sellers.filter(s=>!id||s.status===id).length}</span></button>`).join('')}</div>
   <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Loja</th><th>Província</th><th>Produtos</th><th>Vendas entregues</th><th>Comissão</th><th>Saldo a pagar</th><th>Avaliação</th><th>Estado</th><th>Acções</th></tr></thead><tbody>
-  ${list.map(s=>{ const f = sellerFinance(s.id); return `<tr><td><div class="row" style="gap:10px"><div class="avatar" style="background:${colorFor(s.name)}">${initials(s.name)}</div><div><b>${esc(s.name)}</b> ${s.verified?'<span class="tag blue">✔ Oficial</span>':''}<div class="small muted">${esc(s.phone||'')}</div></div></div></td>
+  ${list.map(s=>{ const f = sellerFinance(s.id); return `<tr><td><div class="row" style="gap:10px"><div class="avatar" style="background:${colorFor(s.name)}">${initials(s.name)}</div><div><b>${esc(s.name)}</b> ${s.verified?'<span class="tag blue">✔ Oficial</span>':''}<div class="small muted">${esc(s.phone||'')}${s.userId?' · conta '+esc((DB.users||[]).find(u=>u.id===s.userId)?.email || s.userId):''}</div></div></div></td>
   <td>${prov(s.province).name}</td><td>${DB.products.filter(p=>p.seller===s.id).length}</td><td>${fmt0(f.gross)}</td><td>${s.commission}% <span class="small muted">(${fmt0(f.com)})</span></td><td><b>${fmt0(f.balance)}</b></td><td>${s.rating?'★ '+s.rating:'—'}</td>
   <td>${s.status==='activo'?'<span class="tag">Activo</span>':s.status==='pendente'?'<span class="tag amber">Por aprovar</span>':'<span class="tag red">Suspenso</span>'}</td>
   <td>${s.status==='pendente'?`<button class="btn sm pri" data-act="aSeller" data-id="${s.id}" data-op="approve">Aprovar</button> `:''}
@@ -364,7 +366,7 @@ function aSellers(q){
 }
 ACT.aSeller = a => {
   const s = seller(a.dataset.id), op = a.dataset.op;
-  const go = () => { s.status = op==='approve' ? 'activo' : 'suspenso'; DB.products.forEach(p=>{ if(p.seller===s.id && op==='suspend') p.status='inactivo'; }); save(); render(); toast(`${esc(s.name)}: ${s.status}`); };
+  const go = () => { s.status = op==='approve' ? 'activo' : 'suspenso'; DB.products.forEach(p=>{ if(p.seller!==s.id) return; if(op==='suspend'){ p.wantActive = p.status==='activo' || p.wantActive; p.status='inactivo'; } else if(p.wantActive){ p.status='activo'; } }); save(); render(); toast(`${esc(s.name)}: ${s.status}`); };
   if(op==='suspend') confirmBox(`Suspender <b>${esc(s.name)}</b>? Os produtos desta loja ficam inactivos na loja.`, go, 'Suspender'); else go();
 };
 ACT.aSellerEdit = a => { const s = seller(a.dataset.id);

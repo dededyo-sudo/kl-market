@@ -72,6 +72,8 @@ Criar uma plataforma de comércio electrónico pensada para a realidade moçambi
 | Categorias | Receita e stock por categoria; nova categoria |
 | Vendedores | Aprovar, suspender, editar comissão, loja oficial, saldo a pagar e liquidações |
 | Clientes | Pedidos, total gasto, carteira móvel detectada, taxa de recompra |
+| Afiliados | Aprovar/suspender, taxa especial, cliques, conversão, comissões, pedidos de pagamento, regras e taxas por categoria, exportação CSV |
+| Contas | Todas as contas com perfis (comprador, vendedor, afiliado), suspender/reactivar |
 | Pagamentos | Volume por método, cobranças na entrega pendentes, transacções, liquidações, integrações |
 | Logística | Tarifas e prazos por província, pontos de recolha, transportadoras, envios em trânsito |
 | Marketing | Cupões (%, valor fixo, entrega grátis), prazo das ofertas relâmpago |
@@ -80,7 +82,28 @@ Criar uma plataforma de comércio electrónico pensada para a realidade moçambi
 | Relatórios | Resumo mensal (receita, comissões, IVA), exportação CSV e cópia de segurança JSON |
 | Definições | Nome da loja, WhatsApp, email, IVA, entrega grátis, devoluções, pagamento na entrega, repor dados |
 
-### 3.3 Xava — assistente virtual
+### 3.3 Contas de utilizador
+Registo e entrada com **telemóvel ou email + palavra-passe** (guardada como hash SHA-256). Comprar sem conta continua possível. Um utilizador pode ter vários perfis:
+
+| Perfil | Onde | O que faz |
+|---|---|---|
+| **Comprador** | `#/conta` | Resumo, todos os pedidos (em qualquer dispositivo), endereços guardados, favoritos, dados e palavra-passe |
+| **Vendedor** | `#/vendedor` | Publica e edita produtos, controla stock, prepara pedidos (Em preparação → Enviado), vê vendas, comissão e saldo, edita a loja e o número para receber |
+| **Afiliado** | `#/afiliado` | Código próprio, cria links para a loja ou para produtos, partilha no WhatsApp/Facebook, vê cliques, pedidos, conversão e comissões, pede pagamento |
+
+- Novas lojas ficam **por aprovar**; os produtos publicados entretanto aparecem na loja quando o administrador aprova.
+- Pedidos de clientes com sessão iniciada ficam ligados à conta; o checkout preenche nome, telemóvel e endereço principal.
+- Contas de demonstração (palavra-passe `demo123`): `cliente@klmarket.co.mz`, `vendedor@klmarket.co.mz`, `afiliado@klmarket.co.mz`.
+
+### 3.4 Programa de afiliados
+Inspirado no Mercado Livre Afiliados, Shopee Affiliate e Amazon Associates.
+- **Link:** `https://kl-market.vercel.app/?ref=CÓDIGO#/produto/P1001` (ou só `?ref=CÓDIGO` para a loja).
+- **Atribuição:** último clique, válido **30 dias**; o clique conta uma vez por sessão; compras do próprio afiliado não contam.
+- **Comissão** sobre o subtotal dos produtos (sem entrega), por categoria: Telemóveis 3%, Electrónicos 4%, Informática 3%, Moda 8%, Capulanas 8%, Casa 6%, Beleza 8%, Supermercado 2%, Bebés 6%, Desporto 6%, Auto 4%, Agro 4% (configurável; taxa especial por afiliado possível).
+- **Estados:** pendente (até à entrega) → aprovada (pedido entregue) → paga; cancelada se o pedido for cancelado ou devolvido.
+- **Pagamento:** mínimo 500 MT, em M-Pesa/e-Mola, semanal; o afiliado pede no painel e o administrador marca como pago.
+
+### 3.5 Xava — assistente virtual
 O nome vem de *ku xava*, "comprar" em xichangana. Botão flutuante em todas as páginas da loja.
 
 | Pergunta do cliente | Resposta |
@@ -138,6 +161,7 @@ KL Market/
     ├── data.js           # províncias, pagamentos, categorias, dados de demonstração
     ├── app.js            # núcleo, carrinho, loja, checkout, rotas
     ├── admin.js          # painel de gestão
+    ├── accounts.js       # contas, painéis do comprador/vendedor/afiliado, programa de afiliados
     ├── xava.js           # chatbot Xava e respectiva página no painel
     └── vendor/chart.umd.min.js
 ```
@@ -155,6 +179,11 @@ KL Market/
 | `reviews` | pid, cname, stars, text, status |
 | `payouts` | seller, amount, date, method |
 | `xava` | enabled, name, greeting, faq[], logs[] |
+| `users` | id, name, phone, email, pass (hash), roles[], sellerId, affId, addresses[], status |
+| `affiliates` | id, name, code, channel, payTo, rate (opcional), status, clicks, userId |
+| `affPayouts` | id, aff, amount, date, method, status (pedido/pago) |
+| `affSettings` | rates{categoria: %}, cookieDays (30), minPayout (500), autoApprove |
+| `orders` (novos campos) | userId, aff (código), affCom, affPaid |
 
 **Estados do pedido:** Pendente → Pago → Em preparação → Enviado → Entregue (ou Cancelado / Devolvido; cancelar ou devolver repõe o stock).
 
@@ -185,7 +214,7 @@ Para testar localmente: abrir a pasta com um servidor estático (ex.: `npx serve
 
 - Os dados ficam apenas no navegador de cada utilizador (não há servidor nem base de dados).
 - Pagamentos M-Pesa, e-Mola, mKesh e cartão são **simulados**.
-- O login do painel é de demonstração (credenciais fixas no código).
+- O login do painel de gestão é de demonstração (credenciais fixas no código); as contas de utilizador ficam só no dispositivo.
 - Imagens dos produtos são emojis ou URL; não há upload.
 - A Xava funciona por regras, sem IA.
 
@@ -196,7 +225,7 @@ Para testar localmente: abrir a pasta com um servidor estático (ex.: `npx serve
 | Alta | Base de dados e autenticação (ex.: Supabase/PostgreSQL) com perfis admin, vendedor e cliente |
 | Alta | Integração real M-Pesa Open API (C2B e B2C), e-Mola e mKesh — ou um agregador licenciado pelo Banco de Moçambique |
 | Alta | Registo e licenciamento do serviço electrónico; termos, privacidade e política de devoluções |
-| Média | Painel próprio para cada vendedor (produtos, pedidos, extractos) |
+| Alta | Contas e sessões num servidor (para entrar em vários dispositivos) e recuperação de palavra-passe por SMS |
 | Média | Upload de imagens dos produtos (armazenamento em nuvem) |
 | Média | Notificações por SMS e WhatsApp Business (confirmação, envio, entrega) |
 | Média | Xava ligada a um modelo de IA e ao WhatsApp Business |
@@ -214,6 +243,7 @@ Para testar localmente: abrir a pasta com um servidor estático (ex.: `npx serve
 | 27/11/2026 | Documentação `klmarket.md` |
 | 27/11/2026 | Xava passa a aprender com este ficheiro (secção 10) |
 | 27/11/2026 | App Android para a Google Play (Capacitor 8, API 36), política de privacidade e materiais da loja |
+| 27/11/2026 | Contas de comprador, vendedor e afiliado; painel do vendedor; programa de afiliados |
 
 ## 10. Perguntas frequentes (base de conhecimento da Xava)
 
@@ -294,3 +324,27 @@ A loja online funciona 24 horas por dia. O apoio humano por WhatsApp responde de
 
 ### Como protegem os meus dados?
 Usamos os seus dados apenas para processar e entregar o pedido. Não guardamos dados de cartão nem PINs, e não partilhamos os seus contactos com terceiros para publicidade.
+
+### Como crio uma conta?
+Toque em 👤 no topo da loja e depois em **Criar conta**. Escolha **Comprador**, **Vendedor** ou **Afiliado**, indique o nome, o telemóvel e uma palavra-passe. Todas as contas podem comprar.
+
+### Esqueci a palavra-passe. O que faço?
+Fale com o apoio pelo WhatsApp a partir do número da sua conta. Depois de entrar, pode mudar a palavra-passe em **A minha conta → Dados e segurança**.
+
+### Onde vejo todos os meus pedidos?
+Com sessão iniciada, em **A minha conta → Pedidos**. Aparecem os pedidos feitos com a sua conta ou com o seu número de telemóvel.
+
+### Como publico produtos na minha loja?
+Entre com a conta de vendedor e vá a **Painel do vendedor → Produtos → Publicar produto**. Indique o nome, a categoria, o preço, o stock e a descrição. Os produtos aparecem na loja quando a loja estiver aprovada.
+
+### O que é o programa de afiliados?
+É uma forma de ganhar dinheiro a divulgar o KL Market. Cria links para produtos, partilha no WhatsApp ou nas redes sociais e ganha entre **2% e 8%** de cada venda feita até **30 dias** depois do clique. A adesão é grátis.
+
+### Como me torno afiliado?
+Crie uma conta de afiliado em **Entrar → Criar conta → Afiliado**, ou, se já tem conta, toque em **Tornar-me afiliado** em A minha conta. Recebe logo o seu código e os seus links.
+
+### Quanto ganha um afiliado?
+Depende da categoria: Moda, Capulanas e Beleza 8%; Casa, Bebés e Desporto 6%; Electrónicos, Auto e Agro 4%; Telemóveis e Informática 3%; Supermercado 2%. A comissão é calculada sobre o valor dos produtos, sem a entrega.
+
+### Quando é que o afiliado recebe a comissão?
+A comissão fica pendente até a encomenda ser entregue e passa a aprovada depois da entrega. Com pelo menos 500 MT aprovados, peça o pagamento no painel de afiliado; pagamos em M-Pesa ou e-Mola, semanalmente.

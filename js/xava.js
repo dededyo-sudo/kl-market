@@ -177,6 +177,12 @@ function xavaAnswer(raw){
   if(has(t,['adeus','tchau','xau','ate logo'])) return reply('despedida', 'Até já! Boas compras no KL Market. 🛍️');
   if(has(t,['quem es','quem e voce','teu nome','seu nome','xava','robot','robo','bot'])) return reply('sobre', `Sou a <b>${esc(cfg.name)}</b> — o meu nome vem de “ku xava”, que quer dizer <i>comprar</i> em xichangana. Sou a assistente virtual do KL Market e respondo 24 horas por dia.`);
 
+  // 8b) afiliados
+  if(has(t,['afiliado','afiliados','afiliacao','ganhar dinheiro','ganhar comissao','link de afiliado','indicar','indicacao','divulgar','referencia'])){
+    const R = DB.affSettings ? Object.values(DB.affSettings.rates) : [2,8], u = me(), a = myAff(u);
+    if(a) return reply('afiliado', `🤝 O seu código de afiliado é <b>${esc(a.code)}</b>. No seu painel cria links para qualquer produto e vê cliques, pedidos e comissões.`, {link:['Abrir o painel de afiliado','#/afiliado']});
+    return reply('afiliado', `🤝 Com o <b>programa de afiliados</b> partilha links de produtos e ganha <b>${Math.min(...R)}% a ${Math.max(...R)}%</b> de cada venda feita até ${DB.affSettings?.cookieDays||30} dias depois do clique. É grátis e recebe em M-Pesa ou e-Mola a partir de ${fmt0(DB.affSettings?.minPayout||500)}.`, {link:['Saber mais e aderir','#/afiliados']});
+  }
   // 4) humano
   if(has(t,['humano','pessoa','atendente','operador','reclamar','reclamacao','problema','whatsapp','ligar','telefone','contacto','contato','apoio']))
     return reply('humano', `Vou passá-lo a um colega da equipa de apoio. 👩🏾‍💼<br><a class="btn sm" style="background:#25d366;color:#fff;border-color:#25d366;margin-top:8px" href="${wa}" target="_blank" rel="noopener">💬 Continuar no WhatsApp</a><div class="small muted" style="margin-top:6px">Email: ${esc(DB.settings.email)}</div>`);
@@ -210,9 +216,16 @@ function xavaAnswer(raw){
   if(has(t,['devolver','devolucao','devolucoes','troca','trocar','garantia','reembolso','avariado','defeito','estragado']))
     return reply('devolucao', `🛡️ Tem <b>${DB.settings.returnsDays} dias</b> após a entrega para devolver ou trocar. O artigo deve estar em bom estado e na embalagem. Produtos com defeito são trocados sem custos. O reembolso é feito na mesma carteira ou conta usada no pagamento.`, {chips:['Falar com uma pessoa']});
 
+  // 8c) conta
+  if(has(t,['conta','criar conta','registar','registo','cadastro','cadastrar','login','entrar','iniciar sessao','palavra passe','senha','minha conta'])){
+    const u = me();
+    if(u) return reply('conta', `👤 Tem sessão iniciada como <b>${esc(u.name)}</b>. Em “A minha conta” vê os pedidos, endereços e dados.`, {link:['Abrir a minha conta','#/conta']});
+    return reply('conta', 'Pode comprar sem conta, mas com conta vê todos os pedidos em qualquer dispositivo e guarda endereços. Há três tipos: <b>comprador</b>, <b>vendedor</b> (publica produtos) e <b>afiliado</b> (ganha comissões). Esqueceu a palavra-passe? Fale com o apoio.', {link:['Entrar ou criar conta','#/entrar']});
+  }
+
   // 9) vender
   if(has(t,['vender','vendedor','vendedora','minha loja','abrir loja','revender','parceiro','comissao','fornecedor']))
-    return reply('vender', '🏪 Pode abrir a sua loja no KL Market sem mensalidade: paga apenas uma comissão por venda (7% a 12%). Nós tratamos do pagamento e da entrega.', {link:['Registar a minha loja','#/vender']});
+    return reply('vender', '🏪 Pode abrir a sua loja no KL Market sem mensalidade: paga apenas uma comissão por venda (7% a 12%). Cria uma conta de vendedor e, no seu painel, publica produtos, controla o stock e prepara as encomendas. Nós tratamos do pagamento e da entrega.', {link:['Criar conta de vendedor','#/entrar?modo=registo&tipo=vendedor']});
 
   // 10) carrinho
   if(has(t,['carrinho','checkout','finalizar','cesto'])){
@@ -275,11 +288,11 @@ function xavaRender(typing=false){
 }
 function xavaGreet(){
   if(XS.greeted) return; XS.greeted = true;
-  XS.msgs.push({from:'bot', html:esc(xavaCfg().greeting), chips:['Ofertas de hoje','Custo de entrega','Como pagar','Rastrear pedido','Vender no KL Market']});
+  XS.msgs.push({from:'bot', html:esc(xavaCfg().greeting), chips:['Ofertas de hoje','Custo de entrega','Como pagar','Rastrear pedido','Vender no KL Market','Ser afiliado']});
 }
 function xavaAsk(q){
   q = q.trim(); if(!q) return;
-  const chipMap = {'ofertas de hoje':'ofertas','custo de entrega':'entrega','como pagar':'pagamento','rastrear pedido':'rastrear pedido','falar com uma pessoa':'falar com pessoa','os meus pedidos':'meus pedidos','ver carrinho':'carrinho','vender no kl market':'vender'};
+  const chipMap = {'ofertas de hoje':'ofertas','custo de entrega':'entrega','como pagar':'pagamento','rastrear pedido':'rastrear pedido','falar com uma pessoa':'falar com pessoa','os meus pedidos':'meus pedidos','ver carrinho':'carrinho','vender no kl market':'vender','ser afiliado':'afiliado'};
   XS.msgs.push({from:'user', text:q}); xavaRender(true);
   const query = chipMap[norm(q)] || (/(^|\s)(maputo|beira|nampula|chimoio)$/.test(norm(q)) && XS.msgs.length>2 ? 'entrega '+q : q);
   const r = xavaAnswer(query);
@@ -309,7 +322,7 @@ function aXava(q){
   const byIntent = {}; logs.forEach(l => { const k = l.intent.startsWith('faq:') ? 'FAQ' : l.intent; byIntent[k] = (byIntent[k]||0)+1; });
   const ok = logs.filter(l=>l.ok).length, last7 = logs.filter(l=>l.t > Date.now()-7*864e5).length;
   const unans = logs.filter(l=>!l.ok);
-  const labels = {produto:'Pesquisa de produtos', entrega:'Entregas', pagamento:'Pagamentos', rastreio:'Rastreio de pedidos', promocoes:'Cupões e ofertas', devolucao:'Devoluções', vender:'Vender no KL', carrinho:'Carrinho', humano:'Pedido de pessoa', saudacao:'Saudações', desconhecido:'Sem resposta', FAQ:'Perguntas frequentes', categorias:'Categorias', kb:'Base de conhecimento (klmarket.md)', sobre:'Sobre a Xava', agradecimento:'Agradecimentos', despedida:'Despedidas'};
+  const labels = {produto:'Pesquisa de produtos', entrega:'Entregas', pagamento:'Pagamentos', rastreio:'Rastreio de pedidos', promocoes:'Cupões e ofertas', devolucao:'Devoluções', vender:'Vender no KL', carrinho:'Carrinho', humano:'Pedido de pessoa', saudacao:'Saudações', desconhecido:'Sem resposta', FAQ:'Perguntas frequentes', categorias:'Categorias', kb:'Base de conhecimento (klmarket.md)', sobre:'Sobre a Xava', agradecimento:'Agradecimentos', afiliado:'Programa de afiliados', conta:'Contas e registo', despedida:'Despedidas'};
   const top = Object.entries(byIntent).sort((a,b)=>b[1]-a[1]);
   const maxI = top[0] ? top[0][1] : 1;
   return adminShell('xava', `<span class="row" style="gap:8px"><img src="img/xava-avatar.svg" alt="" style="width:30px;height:30px">Chatbot ${esc(cfg.name)}</span>`, `
@@ -324,7 +337,7 @@ function aXava(q){
   <div class="grid g2" style="margin-top:16px">
     <div class="card p"><h3>Assuntos mais perguntados</h3>${top.length ? top.map(([k,v])=>`<div style="margin-bottom:10px"><div class="row between small"><b>${labels[k]||k}</b><span>${v}</span></div><div class="progress"><i style="width:${v/maxI*100}%;${k==='desconhecido'?'background:var(--acc)':''}"></i></div></div>`).join('') : '<p class="muted">Ainda sem conversas. Abra a loja e fale com a Xava para testar.</p>'}</div>
     <div class="card p"><h3>O que a ${esc(cfg.name)} sabe fazer</h3>
-      ${[['🔎','Procurar produtos por nome, categoria ou preço (“telemóvel até 15000”) e adicionar ao carrinho'],['🚚','Dizer o custo e o prazo de entrega para cada província ou cidade'],['💳','Explicar o pagamento com M-Pesa, e-Mola, mKesh, cartão ou na entrega'],['📦','Rastrear pedidos pelo número (KL…)'],['🎟️','Mostrar cupões activos e ofertas relâmpago'],['🛡️','Explicar devoluções e garantia'],['🏪','Encaminhar novos vendedores para o registo'],['💬','Passar a conversa para uma pessoa no WhatsApp']].map(([i,tx])=>`<div class="list-item small"><span style="font-size:20px">${i}</span><span>${tx}</span></div>`).join('')}
+      ${[['🔎','Procurar produtos por nome, categoria ou preço (“telemóvel até 15000”) e adicionar ao carrinho'],['🚚','Dizer o custo e o prazo de entrega para cada província ou cidade'],['💳','Explicar o pagamento com M-Pesa, e-Mola, mKesh, cartão ou na entrega'],['📦','Rastrear pedidos pelo número (KL…)'],['🎟️','Mostrar cupões activos e ofertas relâmpago'],['🛡️','Explicar devoluções e garantia'],['🏪','Encaminhar novos vendedores para o registo'],['🤝','Explicar o programa de afiliados e mostrar o código do afiliado'],['👤','Ajudar a criar conta e entrar'],['💬','Passar a conversa para uma pessoa no WhatsApp']].map(([i,tx])=>`<div class="list-item small"><span style="font-size:20px">${i}</span><span>${tx}</span></div>`).join('')}
       <a href="#/" class="btn sm pri" style="margin-top:10px" target="_blank">Testar na loja</a></div>
   </div>` : ''}
   ${tab==='kb' ? aXavaKB() : ''}

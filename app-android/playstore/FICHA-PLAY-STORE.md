@@ -53,8 +53,15 @@ OFERTAS TODOS OS DIAS
 • Cupões de desconto
 • Lista de favoritos para não perder nada
 
+A SUA CONTA
+• Todos os seus pedidos em qualquer momento, endereços guardados e favoritos
+• Ou compre sem conta, se preferir
+
 VENDA NO KL MARKET
-Tem uma loja? Registe-a na app e venda para todo o país, sem mensalidade.
+Tem uma loja? Crie uma conta de vendedor e, no seu painel, publique produtos, controle o stock e prepare as encomendas. Sem mensalidade.
+
+GANHE COMO AFILIADO
+Partilhe links de produtos no WhatsApp e nas redes sociais e ganhe de 2% a 8% de cada venda. Acompanhe cliques e comissões e receba em M-Pesa.
 
 Dúvidas ou sugestões: apoio@klmarket.co.mz
 ```
@@ -89,11 +96,12 @@ A versão actual guarda tudo apenas no telemóvel e não envia dados para servid
 | A app recolhe ou partilha algum dos tipos de dados de utilizador obrigatórios? | **Não** |
 | Os dados são encriptados em trânsito? | Sim (HTTPS) — só relevante quando houver servidor |
 | Os utilizadores podem pedir a eliminação dos dados? | Sim, limpando os dados da app ou pelo email de apoio |
+| Criação de conta na app | Sim (telemóvel/email + palavra-passe). A Google exige uma forma de pedir a eliminação da conta: indique o email de apoio |
 
-> ⚠️ Quando a app passar a enviar encomendas reais para um servidor (nome, telemóvel, endereço, pagamentos), actualize a secção Segurança dos dados para declarar: **Informações pessoais** (nome, telemóvel, endereço) e **Informações financeiras** (histórico de compras), recolhidas para *Funcionalidade da app*, não partilhadas para publicidade.
+> ⚠️ Quando a app passar a enviar encomendas reais para um servidor (nome, telemóvel, email, endereço, contas de utilizador, pagamentos, dados de afiliados), actualize a secção Segurança dos dados para declarar: **Informações pessoais** (nome, telemóvel, endereço) e **Informações financeiras** (histórico de compras), recolhidas para *Funcionalidade da app*, não partilhadas para publicidade.
 
 ## Outras declarações da Play Console
 - **Anúncios:** A app não contém anúncios.
-- **Acesso à app:** Todas as funcionalidades estão disponíveis sem restrições (não é preciso conta).
+- **Acesso à app:** Algumas funcionalidades exigem conta (painel do vendedor e de afiliado). Indique as credenciais de teste: `vendedor@klmarket.co.mz` / `demo123` e `afiliado@klmarket.co.mz` / `demo123`.
 - **App governamental / financeira / saúde:** Não.
 - **Permissões:** apenas Internet.

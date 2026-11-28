@@ -138,7 +138,7 @@ function productCard(p){
 function storeShell(inner, activeCat=''){
   const z = zone(DB.province);
   return `
-  <div class="topbar no-print"><div class="container"><span>🇲🇿 Entregamos nas 11 províncias · Pague com M-Pesa, e-Mola, mKesh ou na entrega</span><span><a href="#/vender">Venda no KL Market</a> · <a href="#/comparar">Análise de marketplaces</a> · <a href="#/admin">Painel</a></span></div></div>
+  <div class="topbar no-print"><div class="container"><span>🇲🇿 Entregamos nas 11 províncias · Pague com M-Pesa, e-Mola, mKesh ou na entrega</span><span><a href="#/vender">Venda no KL Market</a> · <a href="#/afiliados">Afiliados</a> · <a href="#/comparar">Análise de marketplaces</a> · <a href="#/admin">Painel</a></span></div></div>
   <header class="site no-print"><div class="container">
     <a href="#/" class="logo" aria-label="KL Market — início"><img class="mark-img" src="img/logo-mark.svg" alt="" width="38" height="38"><span class="brand">${brandName()}</span></a>
     <div class="hdr-loc" data-act="pickProv">Entregar em<b>📍 ${prov(DB.province).name}</b></div>
@@ -148,6 +148,7 @@ function storeShell(inner, activeCat=''){
       <button type="submit" aria-label="Procurar">🔍</button>
     </form>
     <div class="hdr-actions">
+      ${accountIcon()}
       <a class="icon-btn" href="#/pedidos" title="Os meus pedidos">📦</a>
       <a class="icon-btn" href="#/favoritos" title="Favoritos">❤️<span class="badge-dot" id="favBadge"></span></a>
       <a class="icon-btn" href="#/carrinho" title="Carrinho">🛒<span class="badge-dot" id="cartBadge"></span></a>
@@ -163,8 +164,8 @@ function storeShell(inner, activeCat=''){
   <footer class="site no-print"><div class="container">
     <div class="grid g4">
       <div><img src="img/logo-white.svg" alt="${esc(DB.settings.storeName)}" style="height:52px;margin-bottom:10px"><p class="small">${esc(DB.settings.slogan)}. Compre e venda com segurança, pague com carteira móvel e receba em casa ou num ponto de recolha.</p></div>
-      <div><h4>Comprar</h4><a href="#/produtos?promo=1">Ofertas do dia</a><a href="#/pedidos">Rastrear pedido</a><a href="#/favoritos">Favoritos</a><a href="#/carrinho">Carrinho</a></div>
-      <div><h4>Vender</h4><a href="#/vender">Criar a minha loja</a><a href="#/admin">Painel de gestão</a><a href="#/comparar">Análise de marketplaces</a></div>
+      <div><h4>Comprar</h4><a href="#/conta">A minha conta</a><a href="#/produtos?promo=1">Ofertas do dia</a><a href="#/pedidos">Rastrear pedido</a><a href="#/favoritos">Favoritos</a><a href="#/carrinho">Carrinho</a></div>
+      <div><h4>Vender e ganhar</h4><a href="#/vender">Criar a minha loja</a><a href="#/vendedor">Painel do vendedor</a><a href="#/afiliados">Programa de afiliados</a><a href="#/entrar">Entrar / criar conta</a><a href="#/admin">Painel de gestão</a><a href="#/comparar">Análise de marketplaces</a></div>
       <div><h4>Apoio</h4><a href="#" data-act="xavaToggle">🤖 Falar com a Xava (24h)</a><a href="https://wa.me/${DB.settings.whatsapp}" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:${esc(DB.settings.email)}">${esc(DB.settings.email)}</a><a href="privacidade.html">Política de privacidade</a><span class="small">Devolução em ${DB.settings.returnsDays} dias · IVA ${DB.settings.vat}% incluído</span></div>
     </div>
     <p class="small" style="border-top:1px solid #1e293b;margin-top:22px;padding-top:14px;color:#64748b">© ${new Date().getFullYear()} ${esc(DB.settings.storeName)} · Versão de demonstração — os dados ficam guardados apenas neste navegador.</p>
@@ -288,6 +289,7 @@ function viewProduct(id){
         <div class="price" style="font-size:32px">${fmt(p.price)}</div>
         <div class="small muted">IVA (${DB.settings.vat}%) incluído · ou pague em M-Pesa no acto</div>
       </div>
+      ${affProductBox(p)}
       <p>${esc(p.desc)}</p>
       <div class="small muted">SKU: ${esc(p.sku)} · Categoria: ${cat(p.cat).name}</div>
       <h3 style="margin-top:20px">Avaliações (${revs.length})</h3>
@@ -378,10 +380,12 @@ function viewCheckout(){
   const t = totals();
   if(!t.items.length){ location.hash = '/carrinho'; return ''; }
   const z = zone(DB.province), P = prov(DB.province);
-  const last = DB.lastBuyer || {};
+  const u0 = me(), ad = u0 && u0.addresses && u0.addresses[0];
+  const last = DB.lastBuyer || (u0 ? {name:u0.name, phone:u0.phone, city:ad?.city, address:ad?.address||''} : {});
   return storeShell(`<h2 style="margin:22px 0 12px">Finalizar compra</h2>
   <div class="grid" style="grid-template-columns:1fr 360px;align-items:start" id="cartGrid">
     <form class="card p" data-form="placeOrder" id="coForm">
+      ${u0 ? `<div class="small" style="padding:8px 10px;border-radius:8px;background:var(--pri-l);margin-bottom:10px">👤 A comprar como <b>${esc(u0.name)}</b> — o pedido fica na sua conta.</div>` : `<div class="small muted" style="margin-bottom:10px">Está a comprar sem conta. <a href="#/entrar?next=%2Fcheckout" style="color:var(--pri)">Entrar</a> para guardar o pedido e os endereços.</div>`}
       <h3>1. Os seus dados</h3>
       <div class="grid g2" style="gap:0 12px">
         <div class="field"><label>Nome completo</label><input class="input" name="name" required value="${esc(last.name||'')}"></div>
@@ -457,6 +461,7 @@ function createOrder(d, phone, t, paid){
     paid, status, history:[{s:'pendente', t:Date.now()}].concat(paid?[{s:'pago',t:Date.now()+1000}]:[])};
   t.items.forEach(i=>{ i.p.stock -= i.qty; i.p.sold += i.qty; });
   if(STATE.coupon){ const cp = DB.coupons.find(x=>x.code===STATE.coupon.code); if(cp) cp.uses++; }
+  accountsOnOrder(o);
   DB.orders.unshift(o); DB.myOrders.unshift(id); DB.cart = []; STATE.coupon = null;
   save(); return o;
 }
@@ -469,7 +474,8 @@ function trackBar(o){
 function viewOrders(){
   const mine = DB.myOrders.map(id=>DB.orders.find(o=>o.id===id)).filter(Boolean);
   const r = STATE.trackRes;
-  return storeShell(`<h2 style="margin:22px 0 12px">Os meus pedidos</h2>
+  const uu = me();
+  return storeShell(`<h2 style="margin:22px 0 12px">Os meus pedidos</h2>${uu ? `<div class="card p" style="margin-bottom:12px">👤 Tem sessão iniciada: veja todos os pedidos da sua conta em <a href="#/conta?tab=pedidos" style="color:var(--pri)">A minha conta</a>.</div>` : `<div class="card p small" style="margin-bottom:12px">Crie uma conta para ver os seus pedidos em qualquer dispositivo. <a href="#/entrar?modo=registo" style="color:var(--pri)">Criar conta</a></div>`}
   <div class="card p" style="margin-bottom:16px"><h3>🔎 Rastrear um pedido</h3>
     <form data-form="track" class="row wrap"><input class="input" name="id" placeholder="Nº do pedido (ex. KL240010)" required style="flex:1;min-width:180px"><input class="input" name="phone" placeholder="Telemóvel usado na compra" required style="flex:1;min-width:180px"><button class="btn pri">Rastrear</button></form>
     ${r===false?'<p class="small" style="color:var(--red)">Pedido não encontrado. Verifique o número e o telemóvel.</p>':''}
@@ -522,15 +528,11 @@ function viewSell(){
     <div class="card p"><h3>🚚 Logística incluída</h3><p class="muted">Recolha na sua loja e entrega nas 11 províncias, ao domicílio ou em pontos de recolha.</p></div>
   </div>
   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px" id="cartGrid">
-    <form class="card p" data-form="newSeller"><h3>Registo de vendedor</h3>
-      <div class="field"><label>Nome da loja</label><input class="input" name="name" required></div>
-      <div class="field"><label>Descrição curta</label><input class="input" name="about" required placeholder="Ex.: Roupa e calçado em Maputo"></div>
-      <div class="grid g2" style="gap:0 12px"><div class="field"><label>Província</label><select class="input" name="province">${PROVINCES.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></div>
-      <div class="field"><label>Telemóvel / WhatsApp</label><input class="input" name="phone" required placeholder="84xxxxxxx"></div></div>
-      <div class="field"><label>NUIT (opcional)</label><input class="input" name="nuit" placeholder="9 dígitos"></div>
-      <button class="btn pri block">Enviar pedido de registo</button>
-      <p class="small muted">A equipa KL Market verifica os dados e activa a loja em até 48h.</p>
-    </form>
+    <div class="card p"><h3>Comece a vender hoje</h3>
+      <p class="muted">Crie a sua conta de vendedor: publica os produtos, controla o stock, prepara as encomendas e acompanha o saldo no seu painel.</p>
+      ${me() && hasRole(me(),'vendedor') ? `<a href="#/vendedor" class="btn pri block lg">Abrir o painel do vendedor</a>` : me() ? `<button class="btn pri block lg" data-act="becomeRole" data-r="vendedor">🏪 Criar a minha loja</button>` : `<a href="#/entrar?modo=registo&tipo=vendedor" class="btn pri block lg">Criar conta de vendedor</a><a href="#/entrar?next=%2Fvendedor" class="btn block" style="margin-top:8px">Já tenho conta</a>`}
+      <p class="small muted">A equipa KL Market verifica os dados e activa a loja em até 48h. Quer ganhar sem stock? Conheça o <a href="#/afiliados" style="color:var(--pri)">programa de afiliados</a>.</p>
+    </div>
     <div class="card p"><h3>Como funciona</h3>
       <div class="timeline"><div class="step done"><b>1. Registe-se</b><div class="small muted">Preencha o formulário com os dados da loja.</div></div><div class="step done"><b>2. Verificação</b><div class="small muted">Confirmamos a identidade e o NUIT.</div></div><div class="step done"><b>3. Publique produtos</b><div class="small muted">Fotos, preço em MT e stock.</div></div><div class="step done"><b>4. Venda e receba</b><div class="small muted">Nós tratamos do pagamento e da entrega.</div></div></div>
     </div>
@@ -544,9 +546,9 @@ ACT.newSeller = (f, d) => {
 
 function viewCompare(){
   const M = [
-    ['Mercado Livre','América Latina (Brasil, Argentina, México…)','Não opera em Moçambique','Comissão por categoria: ~10–14% (Clássico) e ~15–19% (Premium); custo logístico por peso desde mar/2026','Mercado Pago, logística Full, reputação do vendedor por cores, perguntas no anúncio','Reputação do vendedor, perguntas e respostas, lojas oficiais'],
-    ['Shopee','Sudeste Asiático e Brasil','Não opera em Moçambique','No Brasil ~20% + taxa fixa para itens baratos; varia por país','Ofertas relâmpago, cupões, moedas, chat, Live e vídeo','Ofertas relâmpago com contagem, cupões, preço “a partir de”'],
-    ['Amazon','Global; Amazon.co.za na África do Sul desde 2024','Sem loja local; compras via reencaminhadores, com custos altos','Comissão por categoria (8–15% típico) + FBA','Buy Box, Prime, FBA, avaliações verificadas','Avaliações, recomendações “relacionados”, página de produto clara'],
+    ['Mercado Livre','América Latina (Brasil, Argentina, México…)','Não opera em Moçambique','Comissão por categoria: ~10–14% (Clássico) e ~15–19% (Premium); custo logístico por peso desde mar/2026','Mercado Pago, logística Full, reputação do vendedor por cores, perguntas no anúncio','Reputação do vendedor, lojas oficiais, contas de vendedor e programa de afiliados'],
+    ['Shopee','Sudeste Asiático e Brasil','Não opera em Moçambique','No Brasil ~20% + taxa fixa para itens baratos; varia por país','Ofertas relâmpago, cupões, moedas, chat, Live e vídeo','Ofertas relâmpago com contagem, cupões, links de afiliado com comissão'],
+    ['Amazon','Global; Amazon.co.za na África do Sul desde 2024','Sem loja local; compras via reencaminhadores, com custos altos','Comissão por categoria (8–15% típico) + FBA','Buy Box, Prime, FBA, avaliações verificadas','Avaliações, produtos relacionados, painel do vendedor (Seller Central) e afiliados (Associates)'],
     ['Shein','Global, cross-border a partir da China','Envio internacional; taxas aduaneiras pagas à chegada','Modelo próprio (vende o seu stock)','3–5 mil novos artigos por semana, algoritmos de tendência','Catálogo de moda dinâmico, filtros visuais'],
     ['AliExpress','Global, cross-border','Envia, mas com prazos de semanas e alfândega pela AT','~5–8% por categoria','Preços muito baixos, protecção do comprador','Protecção do comprador, devolução garantida'],
     ['Jumia','8 países africanos','Não opera em Moçambique','Comissão por categoria + logística','JumiaPay, pontos de recolha, pagamento na entrega','Pontos de recolha e pagamento na entrega'],
@@ -580,6 +582,7 @@ function viewCompare(){
 let CHARTS = [];
 function render(){
   if(location.hash !== render._h) closeModal(); render._h = location.hash;
+  migrateAccounts();
   CHARTS.forEach(c=>{ try{c.destroy()}catch(e){} }); CHARTS = [];
   const h = location.hash.slice(1) || '/';
   const [path, qs] = h.split('?');
@@ -600,6 +603,11 @@ function render(){
     case 'favoritos': html = viewFavs(); break;
     case 'vender': html = viewSell(); break;
     case 'comparar': html = viewCompare(); break;
+    case 'entrar': html = viewLogin(q); break;
+    case 'conta': html = viewAccount(q); break;
+    case 'vendedor': html = viewSellerPanel(q); break;
+    case 'afiliado': html = viewAffPanel(q); break;
+    case 'afiliados': html = viewAffLanding(); break;
     default: html = storeShell(`<div class="card empty" style="margin-top:20px"><div class="em">🧭</div><h3>Página não encontrada</h3><a href="#/" class="btn pri">Início</a></div>`);
   }
   if(html) app.innerHTML = html;

@@ -16,6 +16,12 @@ Loja online multi-vendedor + painel de gestão completo, pensado para a realidad
 - Registo de novos vendedores
 - Página de análise dos marketplaces (Mercado Livre, Shopee, Amazon, Shein, AliExpress, Jumia, Temu…)
 
+**Contas e programa de afiliados**
+- Registo e entrada de **compradores** (pedidos em qualquer dispositivo, endereços), **vendedores** (painel próprio: publicar produtos, stock, preparar pedidos, saldo) e **afiliados** (código, links por produto, cliques, comissões, pedidos de pagamento)
+- Links `?ref=CÓDIGO` com atribuição de 30 dias e comissões de 2% a 8% por categoria
+- No painel de gestão: páginas **Afiliados** e **Contas**
+- Contas demo (palavra-passe `demo123`): cliente@ · vendedor@ · afiliado@klmarket.co.mz
+
 **Xava — assistente virtual (chatbot)**
 - Botão flutuante em todas as páginas da loja; abre uma conversa com a Xava (o nome vem de *ku xava*, “comprar” em xichangana)
 - Procura produtos (inclusive por preço: “telemóvel até 15000”) e adiciona ao carrinho dentro da conversa
