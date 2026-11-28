@@ -309,3 +309,30 @@ table.tbl{width:100%;border-collapse:collapse}
   .xava-teaser{display:none}
 }
 .xsrc{margin-top:6px;font-size:11px;color:var(--muted);border-top:1px dashed var(--line);padding-top:4px}
+
+/* ---------- telemóvel / app ---------- */
+@media(max-width:760px){
+  .topbar{display:none}
+  header.site .container{gap:10px;padding:10px 14px}
+  .hdr-actions{margin-left:auto;gap:0}
+  .hdr-actions .icon-btn{padding:6px;font-size:19px}
+  .hdr-actions [data-act="theme"]{display:none}
+  .logo{font-size:19px}
+  .logo .mark-img{width:34px;height:34px}
+  nav.cats .container{padding:8px 14px}
+  .container{padding:0 14px}
+  .wa-float{display:none}
+  .hero-main{padding:24px 20px;min-height:auto}
+  .hero-main .big-emoji{display:none}
+}
+.in-app .wa-float{display:none}
+@media(max-width:860px){.layout-list > aside.filters{order:2}}
+@media(max-width:560px){
+  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pimg{font-size:54px}
+  .pcard .body{padding:8px 10px 10px}
+  .price{font-size:15.5px}
+  .cat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .benefits{grid-template-columns:1fr 1fr}
+  .benefit{padding:10px;gap:8px}.benefit .ic{width:38px;height:38px;font-size:20px}
+}

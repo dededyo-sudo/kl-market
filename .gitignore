@@ -1,0 +1,4 @@
+_assinatura-android/
+*.jks
+*.keystore
+node_modules/

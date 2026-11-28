@@ -1,0 +1,12 @@
+{
+  "appId": "mz.co.klmarket.app",
+  "appName": "KL Market",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#065f46"
+  },
+  "plugins": {
+    "SystemBars": { "style": "DARK" }
+  }
+}

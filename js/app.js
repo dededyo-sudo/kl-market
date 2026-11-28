@@ -165,7 +165,7 @@ function storeShell(inner, activeCat=''){
       <div><img src="img/logo-white.svg" alt="${esc(DB.settings.storeName)}" style="height:52px;margin-bottom:10px"><p class="small">${esc(DB.settings.slogan)}. Compre e venda com segurança, pague com carteira móvel e receba em casa ou num ponto de recolha.</p></div>
       <div><h4>Comprar</h4><a href="#/produtos?promo=1">Ofertas do dia</a><a href="#/pedidos">Rastrear pedido</a><a href="#/favoritos">Favoritos</a><a href="#/carrinho">Carrinho</a></div>
       <div><h4>Vender</h4><a href="#/vender">Criar a minha loja</a><a href="#/admin">Painel de gestão</a><a href="#/comparar">Análise de marketplaces</a></div>
-      <div><h4>Apoio</h4><a href="#" data-act="xavaToggle">🤖 Falar com a Xava (24h)</a><a href="https://wa.me/${DB.settings.whatsapp}" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:${esc(DB.settings.email)}">${esc(DB.settings.email)}</a><span class="small">Devolução em ${DB.settings.returnsDays} dias · IVA ${DB.settings.vat}% incluído</span></div>
+      <div><h4>Apoio</h4><a href="#" data-act="xavaToggle">🤖 Falar com a Xava (24h)</a><a href="https://wa.me/${DB.settings.whatsapp}" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:${esc(DB.settings.email)}">${esc(DB.settings.email)}</a><a href="privacidade.html">Política de privacidade</a><span class="small">Devolução em ${DB.settings.returnsDays} dias · IVA ${DB.settings.vat}% incluído</span></div>
     </div>
     <p class="small" style="border-top:1px solid #1e293b;margin-top:22px;padding-top:14px;color:#64748b">© ${new Date().getFullYear()} ${esc(DB.settings.storeName)} · Versão de demonstração — os dados ficam guardados apenas neste navegador.</p>
   </div></footer>
@@ -492,7 +492,7 @@ function viewOrder(id){
     <div class="card p">
       ${o.status==='pendente' && o.payment==='cod' ? `<div style="padding:12px;border-radius:10px;background:var(--pri-l);margin-bottom:12px">💵 Pagamento na entrega: tenha <b>${fmt(o.total)}</b> disponível (numerário ou POS).</div>`:''}
       <h3>Estado da entrega</h3>${trackBar(o)}
-      <div class="timeline" style="margin-top:16px">${steps.map(x=>`<div class="step ${x.h?'done':''}"><b>${stInfo(x.s).label}</b><div class="small muted">${x.h?fdt(x.h.t):'—'}</div></div>`).join('')}
+      <div class="timeline" style="margin-top:16px">${steps.map(x=>`<div class="step ${x.h || (isOk(o) && FLOW.indexOf(x.s) <= FLOW.indexOf(o.status)) ?'done':''}"><b>${stInfo(x.s).label}</b><div class="small muted">${x.h?fdt(x.h.t):'—'}</div></div>`).join('')}
       ${['cancelado','devolvido'].includes(o.status)?`<div class="step done"><b style="color:var(--red)">${stInfo(o.status).label}</b></div>`:''}</div>
       <h3>Artigos</h3>
       ${o.items.map(i=>`<div class="list-item"><span style="font-size:28px">${i.em}</span><div class="grow">${esc(i.name)}<div class="small muted">${i.qty} × ${fmt(i.price)} · ${esc((seller(i.seller)||{}).name)}</div></div><b>${fmt(i.price*i.qty)}</b></div>`).join('')}

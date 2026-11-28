@@ -1,0 +1,17 @@
+{
+  "name": "klmarket-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "App Android do KL Market (Capacitor) para a Google Play",
+  "scripts": {
+    "web": "node scripts/prepare.mjs web",
+    "android": "node scripts/prepare.mjs android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}
