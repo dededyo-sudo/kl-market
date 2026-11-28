@@ -32,6 +32,9 @@ Loja online multi-vendedor + painel de gestão completo, pensado para a realidad
 - Logística: tarifas por província, transportadoras, envios em trânsito
 - Marketing: cupões e ofertas relâmpago · Moderação de avaliações · Relatórios e exportação CSV/JSON
 
+## App Android (Google Play)
+Pasta `app-android/` — app Capacitor 8 (API 36) compilada automaticamente pelo GitHub Actions. APK de teste e AAB para a Play Store em *Releases*. Guia completo em [`app-android/README.md`](app-android/README.md); ficha da loja em `app-android/playstore/`.
+
 ## Tecnologia
 HTML + CSS + JavaScript puro (sem build), Chart.js via CDN. Os dados são guardados no `localStorage` do navegador (versão de demonstração).
 

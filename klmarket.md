@@ -9,6 +9,7 @@
 | **Repositório** | https://github.com/dededyo-sudo/kl-market |
 | **Pasta local** | `D:\KL Market` |
 | **Acesso demo ao painel** | `admin@klmarket.co.mz` / `admin123` |
+| **App Android** | `mz.co.klmarket.app` — compilada no GitHub Actions; ficheiros em *Releases* (ver `app-android/README.md`) |
 | **Estado** | Protótipo funcional (dados de demonstração, pagamentos simulados) |
 | **Última actualização** | 27 de Novembro de 2026 |
 
@@ -199,7 +200,8 @@ Para testar localmente: abrir a pasta com um servidor estático (ex.: `npx serve
 | Média | Upload de imagens dos produtos (armazenamento em nuvem) |
 | Média | Notificações por SMS e WhatsApp Business (confirmação, envio, entrega) |
 | Média | Xava ligada a um modelo de IA e ao WhatsApp Business |
-| Baixa | App Android (PWA ou nativa), domínio próprio `.co.mz` |
+| Alta | Publicar a app Android na Google Play (segredos de assinatura, conta de programador, teste fechado) |
+| Baixa | Domínio próprio `.co.mz` |
 | Baixa | Confirmar o nome "Xava" (existe uma loja online moçambicana com esse nome) |
 
 ## 9. Histórico de versões
@@ -211,6 +213,7 @@ Para testar localmente: abrir a pasta com um servidor estático (ex.: `npx serve
 | 27/11/2026 | Chatbot Xava e página de gestão do chatbot |
 | 27/11/2026 | Documentação `klmarket.md` |
 | 27/11/2026 | Xava passa a aprender com este ficheiro (secção 10) |
+| 27/11/2026 | App Android para a Google Play (Capacitor 8, API 36), política de privacidade e materiais da loja |
 
 ## 10. Perguntas frequentes (base de conhecimento da Xava)
 
